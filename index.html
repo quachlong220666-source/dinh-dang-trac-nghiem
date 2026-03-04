@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Định Dạng Trắc Nghiệm | Công cụ Giáo viên</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap');
+  :root {
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3350;
+    --accent:#4f7aff;--accent2:#7c3aed;--green:#22c55e;--text:#e8eaf6;--muted:#8892b0;--radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 40px}
+  .header{text-align:center;margin-bottom:28px}
+  .badge{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:4px 14px;border-radius:100px;margin-bottom:12px}
+  h1{font-size:clamp(20px,5vw,30px);font-weight:700;background:linear-gradient(135deg,#e8eaf6,#8892b0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.3;margin-bottom:6px}
+  .subtitle{color:var(--muted);font-size:13px}
+  .no-key-badge{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#22c55e18;border:1px solid #22c55e44;color:var(--green);font-size:12px;font-weight:600;padding:4px 14px;border-radius:100px}
+  .container{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.container{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .panel-header{padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .dot-orange{background:#f59e0b}.dot-blue{background:var(--accent)}
+  textarea{flex:1;min-height:340px;background:transparent;border:none;outline:none;color:var(--text);font-family:'Be Vietnam Pro',sans-serif;font-size:13px;line-height:1.75;padding:16px;resize:vertical}
+  textarea::placeholder{color:#3d4566}
+  .output-area{flex:1;min-height:340px;padding:16px;font-size:13px;line-height:1.75;overflow-y:auto}
+  .q-block{margin-bottom:6px}
+  .q-num{display:block;font-weight:400;color:var(--accent);margin-bottom:2px}
+  .answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .answer{color:#94a3b8}.correct{font-weight:600;color:var(--green)}
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:200px;color:#3d4566;font-size:13px;gap:8px}
+  .empty-icon{font-size:30px}
+  .actions{max-width:900px;margin:14px auto 0;display:flex;gap:10px;flex-wrap:wrap}
+  button{border:none;cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;font-weight:600;font-size:13px;border-radius:10px;padding:11px 22px;transition:all .2s}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;flex:1}
+  .btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+  .btn-secondary{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+  .btn-secondary:hover{background:var(--border);color:var(--text)}
+  .btn-copy{background:var(--surface2);color:var(--green);border:1px solid #22c55e33;display:none}
+  .btn-copy:hover{background:#22c55e15}
+  .status{max-width:900px;margin:10px auto 0;font-size:12px;color:var(--muted);text-align:center;min-height:18px}
+  .status.loading{color:var(--accent)}.status.success{color:var(--green)}.status.error{color:#f87171}
+  .stats{max-width:900px;margin:8px auto 0;display:none;gap:8px;justify-content:center}
+  .stat-chip{background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:3px 12px;font-size:12px;color:var(--muted)}
+  .footer{text-align:center;margin-top:32px;font-size:11px;color:#3d4566}
+  .word-panel{max-width:900px;margin:14px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:none}
+  .word-panel.show{display:block}
+  .word-panel-header{padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted)}
+  .word-panel-header .left{display:flex;align-items:center;gap:8px}
+  .word-textarea{width:100%;min-height:180px;background:transparent;border:none;outline:none;color:var(--text);font-family:'Be Vietnam Pro',sans-serif;font-size:13px;line-height:1.75;padding:16px;resize:vertical;white-space:pre}
+  .btn-word{background:#2563eb18;color:#60a5fa;border:1px solid #2563eb44;font-size:12px;padding:6px 14px;border-radius:8px}
+  .btn-word:hover{background:#2563eb30}
+  .dot-word{background:#60a5fa}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">🛠 Công cụ Giáo viên</div>
+  <h1>Định Dạng Câu Hỏi Trắc Nghiệm</h1>
+  <p class="subtitle">Dán text lộn xộn từ NotebookLM → Tự động tách đúng chuẩn → Copy sang Word</p>
+  <div class="no-key-badge">✅ Không cần API key · Xử lý ngay trên trình duyệt</div>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="dot dot-orange"></div>
+      TEXT GỐC (từ NotebookLM)
+    </div>
+    <textarea id="input" placeholder="Dán text lộn xộn vào đây...
+
+Ví dụ:
+Câu 9. Phong cách nào phù hợp học sinh? A. Cổ điển. B. Thể thao. C. Học đường. D. Dân gian. Câu 10. Bước đầu tiên chọn trang phục là: A. Xác định vóc dáng. B. Chọn kiểu may. C. Chọn màu sắc. D. Chọn vật dụng."></textarea>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="dot dot-blue"></div>
+      KẾT QUẢ (đã định dạng)
+    </div>
+    <div class="output-area" id="output">
+      <div class="empty-state">
+        <div class="empty-icon">✨</div>
+        <div>Kết quả sẽ hiển thị ở đây</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn-secondary" onclick="clearAll()">🗑 Xóa</button>
+  <button class="btn-primary" onclick="formatText()">⚡ Định dạng ngay</button>
+  <button class="btn-copy" id="btnCopy" onclick="copyResult()">📋 Copy kết quả</button>
+</div>
+
+<div class="status" id="status"></div>
+<div class="stats"  id="stats"></div>
+
+<!-- Word panel -->
+<div class="word-panel" id="wordPanel">
+  <div class="word-panel-header">
+    <div class="left">
+      <div class="dot dot-word"></div>
+      ĐỊNH DẠNG COPY SANG WORD
+    </div>
+    <button class="btn-word" onclick="copyWord()">📄 Copy sang Word</button>
+  </div>
+  <textarea class="word-textarea" id="wordOutput" readonly></textarea>
+</div>
+
+<div class="footer">Công cụ dành cho giáo viên · Xử lý hoàn toàn trên trình duyệt · Không lưu dữ liệu</div>
+
+<script>
+var formattedResult = '';
+
+function formatText() {
+  var input = document.getElementById('input').value.trim();
+  if (!input) { setStatus('⚠️ Vui lòng dán text vào ô bên trái!', 'error'); return; }
+
+  setStatus('⚙️ Đang xử lý...', 'loading');
+  document.getElementById('stats').style.display = 'none';
+  document.getElementById('btnCopy').style.display = 'none';
+
+  try {
+    var result = localFormat(input);
+    formattedResult = result;
+    renderOutput(result);
+
+    var qCount = (result.match(/^Câu \d+/gm) || []).length;
+    var cCount  = (result.match(/✓/g) || []).length;
+
+    setStatus('✅ Xong! Nhấn "Copy kết quả" rồi paste vào Word.', 'success');
+    var stats = document.getElementById('stats');
+    stats.style.display = 'flex';
+    stats.innerHTML = '<div class="stat-chip">📝 ' + qCount + ' câu hỏi</div>'
+      + (cCount > 0 ? '<div class="stat-chip">✓ ' + cCount + ' đáp án đúng</div>' : '');
+    document.getElementById('btnCopy').style.display = '';
+    showWordPanel(result);
+  } catch(e) {
+    setStatus('❌ Lỗi: ' + e.message, 'error');
+  }
+}
+
+function localFormat(raw) {
+  var text = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+  // Chèn xuống dòng trước "Câu X." hoặc "Câu X)"
+  text = text.replace(/(Câu\s+\d+[.):])/g, '\n$1');
+
+  // Chèn xuống dòng trước đáp án A. B. C. D.
+  // Pattern: khoảng trắng + (A|B|C|D) + dấu chấm + khoảng trắng
+  text = text.replace(/\s+([A-D]\.\s)/g, '\n$1');
+
+  var lines = text.split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 0; });
+
+  var result = lines.map(function(line) {
+    if (/^[A-D]\./.test(line)) {
+      // Đáp án đúng thường được NotebookLM bọc trong **...**
+      if (line.indexOf('**') >= 0) {
+        return line.replace(/\*\*/g, '').trim() + ' ✓';
+      }
+      return line.replace(/\*\*/g, '').trim();
+    }
+    return line;
+  });
+
+  return result.join('\n');
+}
+
+function renderOutput(text) {
+  var lines = text.split('\n');
+  var html = '';
+  var answers = [];
+  var questionLine = '';
+
+  function flushQuestion() {
+    if (!questionLine && answers.length === 0) return;
+    html += '<div class="q-block">';
+    if (questionLine) html += '<span class="q-num">' + esc(questionLine) + '</span>';
+    if (answers.length > 0) {
+      html += '<div class="answers-grid">';
+      answers.forEach(function(a) {
+        var isCorrect = a.indexOf('✓') >= 0;
+        html += '<span class="' + (isCorrect ? 'correct' : 'answer') + '">' + esc(a) + '</span>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    questionLine = '';
+    answers = [];
+  }
+
+  var qCounter = 0;
+
+  lines.forEach(function(line) {
+    var t = line.trim();
+    if (!t) return;
+
+    if (/^[A-D]\./.test(t)) {
+      // Đây là đáp án
+      answers.push(t);
+    } else {
+      // Đây là câu hỏi (dù có "Câu X." hay không)
+      if (answers.length > 0) {
+        // Đã có đáp án rồi → câu hỏi mới bắt đầu
+        flushQuestion();
+      } else if (questionLine) {
+        // Nối tiếp câu hỏi đang dang dở
+        questionLine += ' ' + t;
+        return;
+      }
+      qCounter++;
+      // Nếu chưa có số thứ tự thì tự thêm vào
+      if (/^Câu\s+\d+/.test(t)) {
+        questionLine = t;
+      } else {
+        questionLine = 'Câu ' + qCounter + '. ' + t;
+      }
+    }
+  });
+  flushQuestion();
+
+  document.getElementById('output').innerHTML = html ||
+    '<div class="empty-state"><div class="empty-icon">⚠️</div><div>Không nhận ra định dạng câu hỏi</div></div>';
+}
+
+function esc(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showWordPanel(text) {
+  // Re-parse formattedResult to build clean Word output
+  var lines = text.split('\n');
+  var blocks = [];   // [{q, answers:[]}]
+  var cur = null;
+
+  lines.forEach(function(line) {
+    var t = line.trim();
+    if (!t) return;
+    if (/^[A-D]\./.test(t)) {
+      if (cur) cur.answers.push(t.replace(/\s*✓/g, '').trim());
+    } else {
+      if (cur) blocks.push(cur);
+      cur = { q: t, answers: [] };
+    }
+  });
+  if (cur) blocks.push(cur);
+
+  // Build word text: numbered, A B same line / C D same line
+  var wordLines = [];
+  blocks.forEach(function(block, i) {
+    // Câu hỏi: nếu đã có "Câu X." thì giữ, không thì đánh số
+    var qText = block.q;
+    if (!/^Câu\s+\d+/.test(qText)) {
+      qText = 'Câu ' + (i + 1) + '. ' + qText;
+    }
+    wordLines.push(qText);
+
+    var ans = block.answers;
+    if (ans.length > 0) {
+      // Tất cả A B C D trên 1 dòng, dùng tab căn cột
+      wordLines.push(ans.join('\t'));
+    }
+  });
+
+  document.getElementById('wordOutput').value = wordLines.join('\n');
+  document.getElementById('wordPanel').classList.add('show');
+}
+
+function copyWord() {
+  var text = document.getElementById('wordOutput').value;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = event.target;
+    btn.textContent = '✅ Đã copy!';
+    setTimeout(function(){ btn.textContent = '📄 Copy sang Word'; }, 2000);
+  });
+}
+
+function copyResult() {
+  if (!formattedResult) return;
+  navigator.clipboard.writeText(formattedResult).then(function() {
+    var btn = document.getElementById('btnCopy');
+    btn.textContent = '✅ Đã copy!';
+    setTimeout(function(){ btn.textContent = '📋 Copy kết quả'; }, 2000);
+  });
+}
+
+function clearAll() {
+  document.getElementById('input').value = '';
+  document.getElementById('output').innerHTML =
+    '<div class="empty-state"><div class="empty-icon">✨</div><div>Kết quả sẽ hiển thị ở đây</div></div>';
+  document.getElementById('status').textContent = '';
+  document.getElementById('stats').style.display = 'none';
+  document.getElementById('btnCopy').style.display = 'none';
+  document.getElementById('wordPanel').classList.remove('show');
+  document.getElementById('wordOutput').value = '';
+  formattedResult = '';
+}
+
+function setStatus(msg, type) {
+  var el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status ' + (type || '');
+}
+
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') formatText();
+});
+</script>
+</body>
+</html>
